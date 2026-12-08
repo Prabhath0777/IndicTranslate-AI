@@ -10,7 +10,7 @@ import torch
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 from IndicTransToolkit import IndicProcessor
 
-from src.model.loader import load_en_to_te_model
+from src.model.loader import load_en_to_te_model, get_hf_token
 from src.model.translator import translate_english_to_telugu
 
 from src.database.history import (
@@ -372,12 +372,15 @@ div[data-testid="stSelectbox"] > div > div {
 """, unsafe_allow_html=True)
 
 
+
 # =========================================================
 # 3. MODEL FUNCTIONS
 # =========================================================
 
+
 @st.cache_resource(show_spinner=False)
 def get_en_te_model():
+
     return load_en_to_te_model()
 
 
@@ -390,14 +393,18 @@ def get_te_en_model():
         else torch.device("cpu")
     )
 
+    hf_token = get_hf_token()
+
     tokenizer = AutoTokenizer.from_pretrained(
         TE_EN_MODEL,
-        trust_remote_code=True
+        trust_remote_code=True,
+        token=hf_token
     )
 
     model = AutoModelForSeq2SeqLM.from_pretrained(
         TE_EN_MODEL,
-        trust_remote_code=True
+        trust_remote_code=True,
+        token=hf_token
     ).to(device)
 
     model.eval()
@@ -405,56 +412,6 @@ def get_te_en_model():
     processor = IndicProcessor(inference=True)
 
     return tokenizer, model, processor, device
-
-
-def translate_telugu_to_english(
-    text,
-    tokenizer,
-    model,
-    processor,
-    device
-):
-
-    if not text or not text.strip():
-        return "Please enter some Telugu text."
-
-    batch = processor.preprocess_batch(
-        [text.strip()],
-        src_lang="tel_Telu",
-        tgt_lang="eng_Latn"
-    )
-
-    inputs = tokenizer(
-        batch,
-        truncation=True,
-        padding="longest",
-        return_tensors="pt",
-        return_attention_mask=True
-    ).to(device)
-
-    with torch.no_grad():
-
-        generated_tokens = model.generate(
-            **inputs,
-            use_cache=True,
-            min_length=0,
-            max_length=256,
-            num_beams=5,
-            num_return_sequences=1
-        )
-
-    translated = tokenizer.batch_decode(
-        generated_tokens,
-        skip_special_tokens=True,
-        clean_up_tokenization_spaces=True
-    )
-
-    result = processor.postprocess_batch(
-        translated,
-        lang="eng_Latn"
-    )
-
-    return result[0]
 
 
 # =========================================================

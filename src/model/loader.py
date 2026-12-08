@@ -19,6 +19,7 @@ def get_hf_token():
             token = st.secrets.get("HF_TOKEN")
         except Exception:
             token = None
+            print("Hugging Face token loaded:", bool(token))
 
     return token
 

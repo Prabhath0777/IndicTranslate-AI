@@ -1,0 +1,12 @@
+torch
+transformers==4.53.3
+huggingface-hub==0.36.0
+datasets==3.6.0
+indictranstoolkit==1.1.1
+streamlit
+pandas
+plotly
+sacrebleu==2.6.0
+sentencepiece
+sacremoses
+accelerate

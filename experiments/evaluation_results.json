@@ -1,0 +1,17 @@
+{
+    "model": "IndicTrans2",
+    "evaluation_type": "Pretrained model baseline",
+    "fine_tuned": false,
+    "test_sentences_per_direction": 1000,
+    "evaluated_at": "2026-12-09T01:55:43",
+    "results": {
+        "English to Telugu": {
+            "bleu_score": 10.09,
+            "chrf_score": 42.11
+        },
+        "Telugu to English": {
+            "bleu_score": 22.93,
+            "chrf_score": 49.34
+        }
+    }
+}
